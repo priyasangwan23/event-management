@@ -1,55 +1,57 @@
 const Guest = require('../models/Guest');
 
-// @desc    Get all guests
-// @route   GET /api/guests
-exports.getGuests = async (req, res, next) => {
-  try {
-    const guests = await Guest.find().sort({ createdAt: -1 });
-    res.status(200).json({ success: true, count: guests.length, data: guests });
-  } catch (error) {
-    next(error);
-  }
-};
-
-// @desc    Add single guest
-// @route   POST /api/guests
+// @desc    Add a guest to an event
+// @route   POST /api/guest
 exports.addGuest = async (req, res, next) => {
   try {
-    const { name, email, phone, status, event } = req.body;
-    const guest = await Guest.create({ name, email, phone, status, event });
+    const { name, phone, eventId } = req.body;
+
+    if (!name || !eventId) {
+      return res.status(400).json({ success: false, message: 'name and eventId are required' });
+    }
+
+    const guest = await Guest.create({ name, phone, eventId });
     res.status(201).json({ success: true, data: guest });
   } catch (error) {
     next(error);
   }
 };
 
-// @desc    Import batch of contacts/guests
-// @route   POST /api/guests/batch
-exports.importBatchGuests = async (req, res, next) => {
+// @desc    Get all guests for a specific event
+// @route   GET /api/guest/:eventId
+exports.getGuestsByEvent = async (req, res, next) => {
   try {
-    const { guests } = req.body; // array of { name, phone, email }
-    if (!Array.isArray(guests) || guests.length === 0) {
-      return res.status(400).json({ success: false, message: 'Provide an array of guests' });
-    }
-    const createdGuests = await Guest.insertMany(guests);
-    res.status(201).json({ success: true, count: createdGuests.length, data: createdGuests });
+    const { eventId } = req.params;
+    const guests = await Guest.find({ eventId }).sort({ createdAt: -1 });
+    res.status(200).json({ success: true, count: guests.length, data: guests });
   } catch (error) {
     next(error);
   }
 };
 
-// @desc    Toggle check-in status
-// @route   PATCH /api/guests/:id/checkin
-exports.toggleCheckIn = async (req, res, next) => {
+// @desc    Mark a guest as checked in
+// @route   POST /api/checkin
+exports.checkIn = async (req, res, next) => {
   try {
-    const guest = await Guest.findById(req.params.id);
+    const { guestId } = req.body;
+
+    if (!guestId) {
+      return res.status(400).json({ success: false, message: 'guestId is required' });
+    }
+
+    const guest = await Guest.findById(guestId);
     if (!guest) {
       return res.status(404).json({ success: false, message: 'Guest not found' });
     }
-    guest.checkedIn = !guest.checkedIn;
-    guest.checkedInAt = guest.checkedIn ? new Date() : null;
+
+    if (guest.checkedIn) {
+      return res.status(200).json({ success: true, message: 'Guest already checked in', data: guest });
+    }
+
+    guest.checkedIn = true;
     await guest.save();
-    res.status(200).json({ success: true, data: guest });
+
+    res.status(200).json({ success: true, message: 'Guest checked in successfully', data: guest });
   } catch (error) {
     next(error);
   }

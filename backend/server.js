@@ -29,8 +29,9 @@ app.get('/', (req, res) => {
 });
 
 // API Routes
-app.use('/api/events', require('./routes/eventRoutes'));
-app.use('/api/guests', require('./routes/guestRoutes'));
+app.use('/api/event', require('./routes/eventRoutes'));
+app.use('/api/guest', require('./routes/guestRoutes'));
+app.use('/api/checkin', require('./routes/checkinRoutes'));
 
 // Error Handler Middleware (must be after routes)
 app.use(errorHandler);

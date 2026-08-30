@@ -2,41 +2,22 @@ const mongoose = require('mongoose');
 
 const eventSchema = new mongoose.Schema(
   {
-    title: {
+    name: {
       type: String,
-      required: [true, 'Event title is required'],
+      required: [true, 'Event name is required'],
       trim: true,
     },
     date: {
       type: String,
       required: [true, 'Event date is required'],
     },
-    time: {
-      type: String,
-      default: '09:00 AM',
-    },
-    location: {
-      name: { type: String, default: 'Convention Center' },
-      latitude: { type: Number, default: 12.9716 },
-      longitude: { type: Number, default: 77.5946 },
-    },
-    capacity: {
+    latitude: {
       type: Number,
-      default: 100,
+      required: [true, 'Latitude is required'],
     },
-    category: {
-      type: String,
-      enum: ['Conference', 'Launch', 'Workshop', 'Retreat', 'Meeting', 'Social'],
-      default: 'Conference',
-    },
-    status: {
-      type: String,
-      enum: ['Upcoming', 'Completed', 'Cancelled'],
-      default: 'Upcoming',
-    },
-    description: {
-      type: String,
-      default: '',
+    longitude: {
+      type: Number,
+      required: [true, 'Longitude is required'],
     },
   },
   {

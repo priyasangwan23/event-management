@@ -7,30 +7,18 @@ const guestSchema = new mongoose.Schema(
       required: [true, 'Guest name is required'],
       trim: true,
     },
-    email: {
-      type: String,
-      trim: true,
-      lowercase: true,
-    },
     phone: {
       type: String,
       trim: true,
     },
-    status: {
-      type: String,
-      enum: ['Confirmed', 'Pending', 'Declined'],
-      default: 'Pending',
+    eventId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Event',
+      required: [true, 'Event reference is required'],
     },
     checkedIn: {
       type: Boolean,
       default: false,
-    },
-    checkedInAt: {
-      type: Date,
-    },
-    event: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: 'Event',
     },
   },
   {
